@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;padding:0;background:#FAF9F5;}
+  *{box-sizing:border-box;font-family:'Manrope',sans-serif;}
+  ::selection{background:#F2B705;color:#0F2647;}
+  a{color:#1B3A6B;}
+  a:hover{color:#F2B705;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:rgba(15,38,71,0.18);border-radius:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</helmet>
+
+<sc-if value="{{ !loggedIn }}" hint-placeholder-val="{{ true }}">
+  <div style="width:100%;height:100vh;display:flex;background:#0F2647;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 15% 20%, rgba(242,183,5,0.10), transparent 45%), radial-gradient(circle at 85% 80%, rgba(242,183,5,0.08), transparent 40%)"></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 80px;position:relative;z-index:1">
+      <div style="font:800 40px/1.15 'Manrope';color:#fff;max-width:480px;letter-spacing:-0.01em">Assessment Platform</div>
+      <div style="font:500 16px/1.6 'Manrope';color:rgba(255,255,255,0.62);max-width:440px;margin-top:16px">Curriculum-grounded question banks, blueprint paper generation, verified handwritten correction, and per-student mastery — engineered as a provable, auditable pipeline.</div>
+      <div style="display:flex;gap:28px;margin-top:44px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="font:800 22px 'IBM Plex Mono';color:#F2B705">99.2%</div>
+          <div style="font:600 12px 'Manrope';color:rgba(255,255,255,0.5)">calibrated auto-finalize coverage</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.15)"></div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="font:800 22px 'IBM Plex Mono';color:#F2B705">₹2.8</div>
+          <div style="font:600 12px 'Manrope';color:rgba(255,255,255,0.5)">blended cost / page</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,0.15)"></div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="font:800 22px 'IBM Plex Mono';color:#F2B705">v3.4</div>
+          <div style="font:600 12px 'Manrope';color:rgba(255,255,255,0.5)">taxonomy version</div>
+        </div>
+      </div>
+    </div>
+    <div style="width:460px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;padding:40px">
+      <div style="width:100%;max-width:380px;background:#fff;border-radius:20px;padding:36px 32px;box-shadow:0 30px 60px rgba(0,0,0,0.35)">
+        <div style="font:700 20px 'Manrope';color:#14203A;margin-bottom:4px">Sign in</div>
+        <div style="font:500 13px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:24px">Access your school's assessment console</div>
+        <div style="display:flex;background:#F2F1EC;border-radius:10px;padding:4px;gap:4px;margin-bottom:22px">
+          <div style="{{ teacherTabStyle }}" onclick="{{ selectTeacherRole }}">Teacher</div>
+          <div style="{{ adminTabStyle }}" onclick="{{ selectAdminRole }}">School Admin</div>
+          <div style="{{ studentTabStyle }}" onclick="{{ selectStudentRole }}">Student</div>
+        </div>
+        <label style="font:600 12px 'Manrope';color:#14203A;display:block;margin-bottom:6px">School name</label>
+        <input value="{{ schoolName }}" onChange="{{ onSchoolChange }}" placeholder="e.g. Kendriya Vidyalaya, Sector 12" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #E4E1D8;font:500 14px 'Manrope';color:#14203A;margin-bottom:16px;outline:none" />
+        <label style="font:600 12px 'Manrope';color:#14203A;display:block;margin-bottom:6px">{{ idLabel }}</label>
+        <sc-if value="{{ !isStudentRole }}" hint-placeholder-val="{{ true }}">
+          <input value="{{ teacherId }}" onChange="{{ onIdChange }}" placeholder="{{ idPlaceholder }}" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #E4E1D8;font:500 14px 'Manrope';color:#14203A;margin-bottom:16px;outline:none" />
+        </sc-if>
+        <sc-if value="{{ isStudentRole }}" hint-placeholder-val="{{ false }}">
+          <select value="{{ studentLoginName }}" onChange="{{ onStudentLoginNameChange }}" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #E4E1D8;font:500 14px 'Manrope';color:#14203A;margin-bottom:16px;outline:none;background:#fff">
+            <sc-for list="{{ rosterNameOptions }}" as="opt" hint-placeholder-count="7">
+              <option value="{{ opt }}">{{ opt }}</option>
+            </sc-for>
+          </select>
+        </sc-if>
+        <label style="font:600 12px 'Manrope';color:#14203A;display:block;margin-bottom:6px">Password</label>
+        <input type="password" value="{{ password }}" onChange="{{ onPasswordChange }}" placeholder="••••••••" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #E4E1D8;font:500 14px 'Manrope';color:#14203A;margin-bottom:24px;outline:none" />
+        <div onclick="{{ doLogin }}" style="width:100%;text-align:center;padding:13px;border-radius:10px;background:#F2B705;color:#0F2647;font:700 14px 'Manrope';cursor:pointer">Sign in to console</div>
+        <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.45);margin-top:16px;text-align:center">Taxonomy v3.4 · SSO managed by district office</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ loggedIn }}" hint-placeholder-val="{{ false }}">
+<div style="width:100%;height:100vh;display:flex;background:#FAF9F5;position:relative">
+  <div style="width:236px;flex:none;background:#0F2647;display:flex;flex-direction:column;padding:20px 14px;gap:2px">
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 10px 22px 10px">
+      <div style="font:700 14px 'Manrope';color:#fff">Assessment Platform</div>
+    </div>
+    <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="6">
+      <div style="{{ item.rowStyle }}" onclick="{{ item.onClick }}">
+        <div style="{{ item.dotStyle }}"></div>
+        {{ item.label }}
+      </div>
+    </sc-for>
+    <div style="flex:1"></div>
+    <div style="padding:12px 10px;border-top:1px solid rgba(255,255,255,0.1);margin-top:10px">
+      <div style="font:700 13px 'Manrope';color:#fff">{{ displayName }}</div>
+      <div style="font:500 11px 'Manrope';color:rgba(255,255,255,0.5);margin-bottom:10px">{{ roleLabel }} · {{ schoolName }}</div>
+      <div onclick="{{ logout }}" style="font:600 12px 'Manrope';color:#F2B705;cursor:pointer">Sign out</div>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow:auto;padding:32px 40px 60px 40px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:28px">
+      <div>
+        <div style="font:800 26px 'Manrope';color:#14203A;letter-spacing:-0.01em">{{ screenTitle }}</div>
+        <div style="font:500 14px 'Manrope';color:rgba(20,32,58,0.55);margin-top:4px">{{ screenSubtitle }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E4E1D8;border-radius:10px;padding:8px 14px;flex:none">
+        <div style="width:8px;height:8px;border-radius:50%;background:#2E7D32"></div>
+        <div style="font:600 12px 'Manrope';color:#14203A">All pipelines nominal</div>
+      </div>
+    </div>
+
+    <!-- STUDENT HOME -->
+    <sc-if value="{{ screen === 'studentHome' }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px;margin-bottom:20px">
+        <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:2px">Your subjects</div>
+        <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:16px">Click a subject to view your scanned sheet and verdict for it</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+          <sc-for list="{{ studentSubjects }}" as="sub" hint-placeholder-count="6">
+            <div style="{{ sub.cardStyle }}" onclick="{{ sub.onClick }}">
+              <div style="font:700 13px 'Manrope';color:#14203A">{{ sub.name }}</div>
+              <div style="font:800 20px 'IBM Plex Mono';color:{{ sub.color }};margin-top:8px">{{ sub.pct }}%</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px">
+          <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:2px">Your answer sheet · {{ studentSheet.concept }}</div>
+          <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:16px">{{ studentSheet.examLabel }} · {{ studentSheet.qid }}</div>
+          <div style="aspect-ratio:1.5;background:repeating-linear-gradient(120deg,#F3F1EA,#F3F1EA 10px,#EAE7DC 10px,#EAE7DC 20px);border:1px solid #E4E1D8;border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 12px 'IBM Plex Mono';color:rgba(20,32,58,0.4);margin-bottom:14px">scanned answer crop</div>
+          <div style="display:flex;gap:8px;margin-bottom:18px">
+            <span style="{{ tierBadgeStyleVal }}">{{ studentSheet.tier }}</span>
+            <span style="font:600 11px 'Manrope';color:rgba(20,32,58,0.5);padding:5px 0">Image quality: {{ studentSheet.imgQuality }}</span>
+          </div>
+          <div style="font:700 12px 'Manrope';color:#14203A;margin-bottom:8px">Transcription</div>
+          <div style="font:500 13px/1.6 'Manrope';color:#14203A;background:#F8F7F2;border-radius:10px;padding:12px 14px;margin-bottom:16px">{{ studentSheet.transcription }}</div>
+          <div style="font:700 12px 'Manrope';color:#14203A;margin-bottom:8px">Your verdict, point by point</div>
+          <sc-for list="{{ studentSheet.verdicts }}" as="v" hint-placeholder-count="3">
+            <div style="border:1px solid #EFEDE5;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font:600 12px 'Manrope';color:#14203A">{{ v.criterion }}</div>
+                <div style="font:700 12px 'IBM Plex Mono';color:{{ v.awarded ? '#2E7D32' : '#B4530A' }}">{{ v.marksAwarded }}/{{ v.marksMax }}</div>
+              </div>
+              <div style="font:500 11.5px 'Manrope';color:rgba(20,32,58,0.55);margin-top:4px;font-style:italic">"{{ v.evidence }}"</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px">
+          <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:2px">Your practice worksheets</div>
+          <div style="font:500 12px/1.5 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:16px">A separate worksheet is generated per subject you're weak in</div>
+          <sc-for list="{{ studentWorksheets }}" as="ws" hint-placeholder-count="2">
+            <div style="border:1px solid #EFEDE5;border-radius:12px;padding:14px 16px;margin-bottom:14px">
+              <div style="font:700 12.5px 'Manrope';color:#14203A;margin-bottom:2px">{{ ws.subject }} worksheet</div>
+              <div style="font:500 11.5px/1.5 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:10px">{{ ws.reason }}</div>
+              <sc-for list="{{ ws.items }}" as="k" hint-placeholder-count="3">
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #F8F7F2">
+                  <div style="width:20px;height:20px;border-radius:6px;background:{{ k.isWorked ? '#FFF7DE' : '#EEF2FA' }};color:{{ k.isWorked ? '#7A5A00' : '#1B3A6B' }};font:700 10px 'IBM Plex Mono';display:flex;align-items:center;justify-content:center;flex:none">{{ k.n }}</div>
+                  <div>
+                    <div style="font:600 11.5px 'Manrope';color:#14203A">{{ k.title }}</div>
+                    <div style="font:500 10.5px 'Manrope';color:rgba(20,32,58,0.5)">{{ k.tag }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- QUESTION BANK -->
+    <sc-if value="{{ screen === 'qbank' }}" hint-placeholder-val="{{ false }}">
+
+      <sc-if value="{{ isQbankClasses }}" hint-placeholder-val="{{ true }}">
+        <div style="font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:14px">Select a class, then a subject, then chapters — the AI generates a verified question bank scoped to that selection</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px">
+          <sc-for list="{{ qbankClasses }}" as="cl" hint-placeholder-count="10">
+            <div style="{{ cl.style }}" onclick="{{ cl.onClick }}">{{ cl.label }}</div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isQbankSubjects }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55)">
+          <div onclick="{{ goQbankClasses }}" style="cursor:pointer;color:#1B3A6B">All Classes</div>
+          <div>/</div>
+          <div style="color:#14203A">{{ qbankClassLabel }}</div>
+        </div>
+        <div style="font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:14px">Select a subject</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">
+          <sc-for list="{{ qbankSubjects }}" as="sub" hint-placeholder-count="5">
+            <div style="{{ sub.style }}" onclick="{{ sub.onClick }}">
+              <div style="font:700 14px 'Manrope';color:#14203A">{{ sub.name }}</div>
+              <div style="font:500 11.5px 'Manrope';color:rgba(20,32,58,0.5);margin-top:4px">{{ sub.chapterCount }} chapters</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isQbankChapters }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55)">
+          <div onclick="{{ goQbankClasses }}" style="cursor:pointer;color:#1B3A6B">All Classes</div>
+          <div>/</div>
+          <div onclick="{{ goQbankSubjects }}" style="cursor:pointer;color:#1B3A6B">{{ qbankClassLabel }}</div>
+          <div>/</div>
+          <div style="color:#14203A">{{ qbankSubject }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow:hidden;margin-bottom:16px">
+          <div style="padding:14px 18px;border-bottom:1px solid #EFEDE5;font:700 12px 'Manrope';color:rgba(20,32,58,0.5);text-transform:uppercase;letter-spacing:0.04em">Select chapters to include</div>
+          <sc-for list="{{ qbankChapters }}" as="ch" hint-placeholder-count="6">
+            <div style="{{ ch.rowStyle }}" onclick="{{ ch.onClick }}">
+              <div style="{{ ch.checkboxStyle }}">{{ ch.checkMark }}</div>
+              <div style="font:600 13px 'Manrope';color:#14203A">{{ ch.name }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="{{ generateBtnStyle }}" onclick="{{ generateQuestionBank }}">{{ generateBtnLabel }}</div>
+      </sc-if>
+
+      <sc-if value="{{ isQbankBank }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55);flex-wrap:wrap">
+          <div onclick="{{ goQbankClasses }}" style="cursor:pointer;color:#1B3A6B">All Classes</div>
+          <div>/</div>
+          <div onclick="{{ goQbankSubjects }}" style="cursor:pointer;color:#1B3A6B">{{ qbankClassLabel }}</div>
+          <div>/</div>
+          <div onclick="{{ goQbankChapters }}" style="cursor:pointer;color:#1B3A6B">{{ qbankSubject }}</div>
+          <div>/</div>
+          <div style="color:#14203A">Generated bank</div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:20px">
+          <div style="width:36px;height:36px;border-radius:10px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font:800 14px 'Manrope';color:#2E7D32;flex:none">✓</div>
+          <div>
+            <div style="font:700 13px 'Manrope';color:#14203A">{{ qbankGenSummary }}</div>
+            <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55)">Every item passed blind re-solve, CAS/rubric verification, and duplicate check before entering the bank</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px">
+          <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow-x:auto">
+            <div style="display:flex;gap:16px;padding:16px 18px;border-bottom:1px solid #EFEDE5;font:700 12px 'Manrope';color:rgba(20,32,58,0.5);text-transform:uppercase;letter-spacing:0.04em;min-width:600px">
+              <div style="width:60px;flex:none">ID</div>
+              <div style="flex:1;min-width:160px">Question</div>
+              <div style="width:120px;flex:none">Topic</div>
+              <div style="width:90px;flex:none">Difficulty</div>
+              <div style="width:150px;flex:none">Verification</div>
+            </div>
+            <sc-for list="{{ questions }}" as="q" hint-placeholder-count="6">
+              <div style="{{ q.rowStyle }}" onclick="{{ q.onClick }}">
+                <div style="width:60px;flex:none;font:600 12px 'IBM Plex Mono';color:rgba(20,32,58,0.5)">{{ q.id }}</div>
+                <div style="flex:1;min-width:160px;font:600 13px 'Manrope';color:#14203A;padding-right:12px">{{ q.text }}</div>
+                <div style="width:120px;flex:none;font:500 12px 'Manrope';color:rgba(20,32,58,0.6)">{{ q.topic }}</div>
+                <div style="width:90px;flex:none"><span style="{{ q.diffStyle }}">{{ q.difficulty }}</span></div>
+                <div style="width:150px;flex:none"><span style="{{ q.statusStyle }}">{{ q.status }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px">
+            <div style="font:700 15px 'Manrope';color:#14203A;margin-bottom:2px">{{ selectedQuestion.id }} · Verification chain</div>
+            <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:18px">{{ selectedQuestion.text }}</div>
+            <sc-for list="{{ selectedQuestion.checks }}" as="c" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F3F1EA">
+                <div style="{{ c.dotStyle }}"></div>
+                <div style="flex:1;font:600 12.5px 'Manrope';color:#14203A">{{ c.name }}</div>
+                <div style="font:600 11px 'IBM Plex Mono';color:{{ c.pass ? '#2E7D32' : '#B4530A' }}">{{ c.result }}</div>
+              </div>
+            </sc-for>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid #F3F1EA">
+              <div style="font:700 12px 'Manrope';color:#14203A;margin-bottom:10px">Formal rubric</div>
+              <sc-for list="{{ selectedQuestion.rubric }}" as="r" hint-placeholder-count="3">
+                <div style="display:flex;justify-content:space-between;padding:6px 0;font:500 12px 'Manrope';color:rgba(20,32,58,0.75)">
+                  <div>{{ r.criterion }}</div>
+                  <div style="font:600 12px 'IBM Plex Mono';color:#14203A">{{ r.marks }}m</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:16px;padding:12px 14px;background:#FFF7DE;border-radius:10px;font:500 11.5px/1.5 'Manrope';color:#7A5A00">
+              Misconception distractor mapped: <b>{{ selectedQuestion.misconception }}</b>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- PAPER GENERATOR -->
+    <sc-if value="{{ screen === 'paper' }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px;align-items:start">
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:18px">
+          <div>
+            <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:8px">School template</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ templateOptions }}" as="t" hint-placeholder-count="3">
+                <div style="{{ t.style }}" onclick="{{ t.onClick }}">{{ t.label }}</div>
+              </sc-for>
+              <sc-if value="{{ hasUploadedTemplate }}" hint-placeholder-val="{{ false }}">
+                <div style="{{ uploadedChipStyle }}" onclick="{{ selectUploadedTemplate }}">
+                  <span>📄 {{ uploadedTemplateName }}</span>
+                  <label for="templateUploadInput" style="text-decoration:underline;cursor:pointer">Replace</label>
+                </div>
+              </sc-if>
+              <sc-if value="{{ !hasUploadedTemplate }}" hint-placeholder-val="{{ true }}">
+                <label for="templateUploadInput" style="border:1.5px dashed #C9C6BA;border-radius:8px;padding:11px 12px;text-align:center;cursor:pointer;font:600 11.5px/1.4 'Manrope';color:#1B3A6B;background:#FAFAF7">Upload your school's template (PDF) — insert once, reused every time</label>
+              </sc-if>
+              <input id="templateUploadInput" type="file" accept="application/pdf" onChange="{{ onTemplateFileChange }}" style="display:none" />
+            </div>
+          </div>
+          <div>
+            <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:8px">Total marks</div>
+            <input type="number" value="{{ paperTotalMarks }}" onChange="{{ onTotalMarksChange }}" style="width:100%;padding:11px 14px;border-radius:9px;border:1.5px solid #E4E1D8;font:600 14px 'Manrope';color:#14203A;outline:none" />
+          </div>
+          <div>
+            <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:8px">Exam type</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ examTypeOptions }}" as="et" hint-placeholder-count="4">
+                <div style="{{ et.style }}" onclick="{{ et.onClick }}">{{ et.label }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:8px">Difficulty mix (%)</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <div style="flex:1">
+                <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-bottom:4px">Easy</div>
+                <input type="number" value="{{ paperDifficultyEasy }}" onChange="{{ onDifficultyEasyChange }}" style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #E4E1D8;font:600 13px 'Manrope';color:#14203A;outline:none" />
+              </div>
+              <div style="flex:1">
+                <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-bottom:4px">Medium</div>
+                <input type="number" value="{{ paperDifficultyMedium }}" onChange="{{ onDifficultyMediumChange }}" style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #E4E1D8;font:600 13px 'Manrope';color:#14203A;outline:none" />
+              </div>
+              <div style="flex:1">
+                <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-bottom:4px">Hard</div>
+                <input type="number" value="{{ paperDifficultyHard }}" onChange="{{ onDifficultyHardChange }}" style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid #E4E1D8;font:600 13px 'Manrope';color:#14203A;outline:none" />
+              </div>
+            </div>
+            <div style="height:6px;border-radius:4px;overflow:hidden;display:flex">
+              <div style="height:100%;flex:{{ paperDifficultyEasy }};background:#2E7D32"></div>
+              <div style="height:100%;flex:{{ paperDifficultyMedium }};background:#F2B705"></div>
+              <div style="height:100%;flex:{{ paperDifficultyHard }};background:#B4530A"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:9px;background:{{ difficultyMatchBg }};margin-top:10px">
+              <div style="font:600 11.5px 'Manrope';color:{{ difficultyMatchColor }}">Mix total (should be 100%)</div>
+              <div style="font:700 12px 'IBM Plex Mono';color:{{ difficultyMatchColor }}">{{ difficultyTotal }}%</div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div style="font:700 13px 'Manrope';color:#14203A">Question paper pattern</div>
+              <div onclick="{{ addSection }}" style="font:700 11.5px 'Manrope';color:#1B3A6B;cursor:pointer">+ Add section</div>
+            </div>
+            <sc-for list="{{ paperSections }}" as="sec" hint-placeholder-count="3">
+              <div style="border:1px solid #EFEDE5;border-radius:10px;padding:10px;margin-bottom:8px">
+                <div style="display:flex;gap:6px;margin-bottom:6px">
+                  <input value="{{ sec.name }}" onChange="{{ sec.onNameChange }}" placeholder="Section name" style="flex:1;min-width:0;padding:7px 9px;border-radius:7px;border:1.5px solid #E4E1D8;font:600 11.5px 'Manrope';color:#14203A;outline:none" />
+                  <div onclick="{{ sec.onRemove }}" style="width:26px;height:26px;flex:none;border-radius:7px;background:#FCEAEA;color:#B4530A;font:700 13px 'Manrope';display:flex;align-items:center;justify-content:center;cursor:pointer">×</div>
+                </div>
+                <input value="{{ sec.type }}" onChange="{{ sec.onTypeChange }}" placeholder="Type (MCQ / Short / Long / Diagram)" style="width:100%;padding:7px 9px;border-radius:7px;border:1.5px solid #E4E1D8;font:500 11px 'Manrope';color:#14203A;outline:none;margin-bottom:6px" />
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  <input type="number" value="{{ sec.count }}" onChange="{{ sec.onCountChange }}" style="width:56px;padding:7px 9px;border-radius:7px;border:1.5px solid #E4E1D8;font:600 11.5px 'Manrope';color:#14203A;outline:none" />
+                  <div style="font:500 11px 'Manrope';color:rgba(20,32,58,0.5)">questions ×</div>
+                  <input type="number" value="{{ sec.marks }}" onChange="{{ sec.onMarksChange }}" style="width:56px;padding:7px 9px;border-radius:7px;border:1.5px solid #E4E1D8;font:600 11.5px 'Manrope';color:#14203A;outline:none" />
+                  <div style="font:500 11px 'Manrope';color:rgba(20,32,58,0.5)">marks =</div>
+                  <div style="font:700 11.5px 'IBM Plex Mono';color:#14203A">{{ sec.subtotal }}</div>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;background:{{ totalMatchBg }}">
+              <div style="font:600 12px 'Manrope';color:{{ totalMatchColor }}">Pattern total vs target</div>
+              <div style="font:700 12.5px 'IBM Plex Mono';color:{{ totalMatchColor }}">{{ computedTotal }} / {{ paperTotalMarks }}</div>
+            </div>
+          </div>
+          <div onclick="{{ generatePaper }}" style="text-align:center;padding:13px;border-radius:10px;background:#0F2647;color:#fff;font:700 13px 'Manrope';cursor:pointer">Run CP-SAT solver &amp; generate paper</div>
+        </div>
+
+        <sc-if value="{{ !paperGenerated }}" hint-placeholder-val="{{ true }}">
+          <div style="background:#fff;border:1.5px dashed #D8D5C9;border-radius:14px;display:flex;align-items:center;justify-content:center;min-height:360px;padding:24px">
+            <div style="text-align:center;color:rgba(20,32,58,0.45);font:600 13px/1.6 'Manrope';max-width:260px">Configure the pattern and run the solver to preview the machine-readable paper</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ paperGenerated }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:20px">
+            <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:14px">
+              <div style="width:38px;height:38px;border-radius:10px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font:800 14px 'Manrope';color:#2E7D32;flex:none">✓</div>
+              <div>
+                <div style="font:700 13px 'Manrope';color:#14203A">Solution feasible — 3 parallel sets generated</div>
+                <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55)">Sets A/B/C matched by concept-set + solution-graph isomorphism for cross-set comparability</div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:24px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+              <div style="width:260px;flex:none;aspect-ratio:0.72;background:#fff;border:2px solid #14203A;border-radius:6px;position:relative;padding:16px">
+                <div style="position:absolute;top:6px;left:6px;width:10px;height:10px;border-left:2px solid #14203A;border-top:2px solid #14203A"></div>
+                <div style="position:absolute;top:6px;right:6px;width:10px;height:10px;border-right:2px solid #14203A;border-top:2px solid #14203A"></div>
+                <div style="position:absolute;bottom:6px;left:6px;width:10px;height:10px;border-left:2px solid #14203A;border-bottom:2px solid #14203A"></div>
+                <div style="position:absolute;bottom:6px;right:6px;width:10px;height:10px;border-right:2px solid #14203A;border-bottom:2px solid #14203A"></div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                  <div style="font:700 9px 'Manrope';color:#14203A">TERM-2 · MATH · SET A</div>
+                  <div style="width:28px;height:28px;background:repeating-linear-gradient(45deg,#14203A,#14203A 2px,#fff 2px,#fff 4px);flex:none"></div>
+                </div>
+                <sc-for list="{{ paperRegions }}" as="pr" hint-placeholder-count="4">
+                  <div style="margin-top:10px;border:1px dashed rgba(20,32,58,0.35);border-radius:4px;padding:6px">
+                    <div style="font:600 8px 'Manrope';color:rgba(20,32,58,0.6)">{{ pr.label }}</div>
+                    <div style="height:{{ pr.h }}px;margin-top:4px"></div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="flex:1;min-width:220px">
+                <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:12px">Machine-readable page manifest</div>
+                <sc-for list="{{ manifestFields }}" as="m" hint-placeholder-count="4">
+                  <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #F3F1EA">
+                    <div style="width:150px;flex:none;font:600 11.5px 'Manrope';color:rgba(20,32,58,0.5)">{{ m.k }}</div>
+                    <div style="font:600 11.5px 'IBM Plex Mono';color:#14203A">{{ m.v }}</div>
+                  </div>
+                </sc-for>
+                <div onclick="{{ downloadPdf }}" style="{{ downloadBtnStyle }}">{{ downloadBtnLabel }}</div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- CORRECTION ENGINE -->
+    <sc-if value="{{ screen === 'correction' }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:1fr 1fr 320px;gap:18px">
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:20px">
+          <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:12px">Captured answer region · {{ selectedAnswer.qid }}</div>
+          <div style="aspect-ratio:1.35;background:repeating-linear-gradient(120deg,#F3F1EA,#F3F1EA 10px,#EAE7DC 10px,#EAE7DC 20px);border:1px solid #E4E1D8;border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 12px 'IBM Plex Mono';color:rgba(20,32,58,0.4)">scanned answer crop</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <span style="{{ tierBadgeStyleVal }}">{{ selectedAnswer.tier }}</span>
+            <span style="font:600 11px 'Manrope';color:rgba(20,32,58,0.5);padding:5px 0">Image quality: {{ selectedAnswer.imgQuality }}</span>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:20px">
+          <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:12px">Structured transcription</div>
+          <div style="font:500 13px/1.6 'Manrope';color:#14203A;background:#F8F7F2;border-radius:10px;padding:12px 14px;margin-bottom:14px">{{ selectedAnswer.transcription }}</div>
+          <div style="font:700 12px 'Manrope';color:#14203A;margin-bottom:8px">Per-point verdicts</div>
+          <sc-for list="{{ selectedAnswer.verdicts }}" as="v" hint-placeholder-count="3">
+            <div style="border:1px solid #EFEDE5;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font:600 12px 'Manrope';color:#14203A">{{ v.criterion }}</div>
+                <div style="font:700 12px 'IBM Plex Mono';color:{{ v.awarded ? '#2E7D32' : '#B4530A' }}">{{ v.marksAwarded }}/{{ v.marksMax }}</div>
+              </div>
+              <div style="font:500 11.5px 'Manrope';color:rgba(20,32,58,0.55);margin-top:4px;font-style:italic">"{{ v.evidence }}"</div>
+              <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.4);margin-top:4px">{{ v.source }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:20px;display:flex;flex-direction:column">
+          <div style="font:700 13px 'Manrope';color:#14203A;margin-bottom:4px">Review queue</div>
+          <div style="font:500 11.5px 'Manrope';color:rgba(20,32,58,0.5);margin-bottom:14px">Ordered by ascending confidence</div>
+          <sc-for list="{{ reviewQueue }}" as="rq" hint-placeholder-count="5">
+            <div style="{{ rq.rowStyle }}" onclick="{{ rq.onClick }}">
+              <div style="flex:1">
+                <div style="font:600 12px 'Manrope';color:#14203A">{{ rq.qid }} · {{ rq.student }}</div>
+                <div style="font:500 11px 'Manrope';color:rgba(20,32,58,0.5)">confidence {{ rq.confidence }}</div>
+              </div>
+              <span style="{{ rq.dotStyle }}"></span>
+            </div>
+          </sc-for>
+          <div style="flex:1"></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <div onclick="{{ acceptVerdict }}" style="flex:1;text-align:center;padding:11px;border-radius:9px;background:#0F2647;color:#fff;font:700 12.5px 'Manrope';cursor:pointer">Accept</div>
+            <div onclick="{{ adjustVerdict }}" style="flex:1;text-align:center;padding:11px;border-radius:9px;background:#F2B705;color:#0F2647;font:700 12.5px 'Manrope';cursor:pointer">Adjust</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- MASTERY / PRACTICE -->
+    <sc-if value="{{ screen === 'mastery' }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start">
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow:hidden">
+          <div style="padding:18px 20px;border-bottom:1px solid #EFEDE5">
+            <div style="font:700 14px 'Manrope';color:#14203A">All students · generated worksheets</div>
+            <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.5);margin-top:2px">Kit generation reasons per student — click to preview the worksheet</div>
+          </div>
+          <sc-for list="{{ masteryRoster }}" as="ms" hint-placeholder-count="7">
+            <div style="{{ ms.rowStyle }}" onclick="{{ ms.onClick }}">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px">
+                <div style="font:700 13px 'Manrope';color:#14203A">{{ ms.name }}</div>
+                <div style="font:600 11px 'IBM Plex Mono';color:#B4530A;flex:none">{{ ms.weak }} · {{ ms.weakPct }}%</div>
+              </div>
+              <div style="font:500 12px/1.5 'Manrope';color:rgba(20,32,58,0.6);max-width:520px">{{ ms.reason }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px">
+          <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:2px">{{ selectedMasteryStudent }} · generated worksheets</div>
+          <div style="font:500 12px/1.5 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:16px">A separate worksheet per subject the student is weak in</div>
+          <sc-for list="{{ selectedMasteryWorksheets }}" as="ws" hint-placeholder-count="2">
+            <div style="border:1px solid #EFEDE5;border-radius:12px;padding:14px 16px;margin-bottom:14px">
+              <div style="font:700 12.5px 'Manrope';color:#14203A;margin-bottom:2px">{{ ws.subject }} worksheet</div>
+              <div style="font:500 11.5px/1.5 'Manrope';color:rgba(20,32,58,0.55);margin-bottom:10px">{{ ws.reason }}</div>
+              <sc-for list="{{ ws.items }}" as="k" hint-placeholder-count="3">
+                <div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #F8F7F2">
+                  <div style="width:20px;height:20px;border-radius:6px;background:{{ k.isWorked ? '#FFF7DE' : '#EEF2FA' }};color:{{ k.isWorked ? '#7A5A00' : '#1B3A6B' }};font:700 10px 'IBM Plex Mono';display:flex;align-items:center;justify-content:center;flex:none">{{ k.n }}</div>
+                  <div>
+                    <div style="font:600 11.5px 'Manrope';color:#14203A">{{ k.title }}</div>
+                    <div style="font:500 10.5px 'Manrope';color:rgba(20,32,58,0.5)">{{ k.tag }}</div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- CLASS ANALYTICS -->
+    <sc-if value="{{ screen === 'analytics' }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:24px;margin-bottom:20px">
+        <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:4px">Concept × student mastery heatmap</div>
+        <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.5);margin-bottom:16px">Click any cell to open that student's exam paper for the concept</div>
+        <div style="display:grid;grid-template-columns:120px repeat(6,1fr);gap:6px">
+          <div></div>
+          <sc-for list="{{ heatmapConcepts }}" as="c" hint-placeholder-count="6">
+            <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.55);text-align:center;padding-bottom:4px">{{ c }}</div>
+          </sc-for>
+          <sc-for list="{{ heatmapRows }}" as="row" hint-placeholder-count="7">
+            <div style="{{ row.nameStyle }}" onclick="{{ row.onClick }}">{{ row.student }}</div>
+            <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="6">
+              <div style="{{ cell.cellStyle }}" onclick="{{ cell.onClick }}">{{ cell.val }}</div>
+            </sc-for>
+          </sc-for>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px;display:flex;gap:16px;align-items:center">
+        <div style="width:40px;height:40px;border-radius:10px;background:#FFF7DE;display:flex;align-items:center;justify-content:center;font:800 15px 'Manrope';color:#7A5A00;flex:none">!</div>
+        <div>
+          <div style="font:700 13px 'Manrope';color:#14203A">Misconception cluster detected</div>
+          <div style="font:500 12.5px 'Manrope';color:rgba(20,32,58,0.6)">14 of 38 students exhibit MIS-FRAC-001 (adds denominators when adding fractions) — re-teach recommended over individual kits</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STUDENT DETAIL MODAL (Class Analytics) -->
+    <sc-if value="{{ studentDetailOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:fixed;inset:0;background:rgba(15,32,58,0.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:24px" onclick="{{ closeStudentDetail }}">
+        <div style="background:#fff;border-radius:16px;padding:26px;width:460px;max-height:86vh;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,0.35)" onclick="{{ stopClick }}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+            <div>
+              <div style="font:700 17px 'Manrope';color:#14203A">{{ studentDetail.name }}</div>
+              <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.5);margin-top:2px">Full mastery profile · formative only</div>
+            </div>
+            <div onclick="{{ closeStudentDetail }}" style="cursor:pointer;font:700 18px 'Manrope';color:rgba(20,32,58,0.4)">×</div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin:16px 0">
+            <div style="flex:1;background:#F8F7F2;border-radius:10px;padding:12px;text-align:center">
+              <div style="font:800 20px 'IBM Plex Mono';color:{{ studentDetail.avgColor }}">{{ studentDetail.avg }}%</div>
+              <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-top:2px">overall avg.</div>
+            </div>
+            <div style="flex:1;background:#F8F7F2;border-radius:10px;padding:12px;text-align:center">
+              <div style="font:800 20px 'IBM Plex Mono';color:#B4530A">{{ studentDetail.weakConcept }}</div>
+              <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-top:2px">weakest concept</div>
+            </div>
+            <div style="flex:1;background:#F8F7F2;border-radius:10px;padding:12px;text-align:center">
+              <div style="font:800 20px 'IBM Plex Mono';color:#2E7D32">{{ studentDetail.strongConcept }}</div>
+              <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.5);margin-top:2px">strongest concept</div>
+            </div>
+          </div>
+
+          <div style="font:700 12px 'Manrope';color:#14203A;margin-bottom:10px">Concept mastery</div>
+          <sc-for list="{{ studentDetail.concepts }}" as="m" hint-placeholder-count="6">
+            <div style="margin-bottom:11px">
+              <div style="display:flex;justify-content:space-between;font:600 11.5px 'Manrope';color:#14203A;margin-bottom:5px">
+                <div>{{ m.name }}</div><div style="color:rgba(20,32,58,0.55)">{{ m.pct }}%</div>
+              </div>
+              <div style="height:7px;background:#F0EEE6;border-radius:4px;overflow:hidden">
+                <div style="height:100%;width:{{ m.pct }}%;background:{{ m.color }}"></div>
+              </div>
+            </div>
+          </sc-for>
+
+          <div style="font:700 12px 'Manrope';color:#14203A;margin:16px 0 10px 0">Misconceptions flagged</div>
+          <sc-for list="{{ studentDetail.misconceptions }}" as="mc" hint-placeholder-count="2">
+            <div style="padding:9px 12px;background:#FFF7DE;border-radius:9px;font:500 11.5px/1.4 'Manrope';color:#7A5A00;margin-bottom:6px">{{ mc }}</div>
+          </sc-for>
+
+          <div style="font:700 12px 'Manrope';color:#14203A;margin:16px 0 10px 0">Recent exam history</div>
+          <sc-for list="{{ studentDetail.history }}" as="h" hint-placeholder-count="3">
+            <div style="{{ h.rowStyle }}" onclick="{{ h.onClick }}">
+              <div style="flex:1">
+                <div style="font:600 12px 'Manrope';color:#14203A">{{ h.exam }}</div>
+                <div style="font:500 10.5px 'Manrope';color:rgba(20,32,58,0.5)">{{ h.date }} · {{ h.concept }}</div>
+              </div>
+              <div style="font:700 12.5px 'IBM Plex Mono';color:#14203A">{{ h.scored }}/{{ h.total }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- SCHOOL OVERVIEW (admin) -->
+    <sc-if value="{{ screen === 'schoolOverview' }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ isAdminOverview }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px">
+          <sc-for list="{{ adminClasses }}" as="cl" hint-placeholder-count="10">
+            <div style="{{ cl.cardStyle }}" onclick="{{ cl.onClick }}">
+              <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:10px">{{ cl.label }}</div>
+              <div style="font:800 24px 'IBM Plex Mono';color:{{ cl.masteryColor }}">{{ cl.avgMastery }}%</div>
+              <div style="font:600 11px 'Manrope';color:rgba(20,32,58,0.5);margin-top:4px">avg. mastery</div>
+              <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid #F3F1EA">
+                <div style="font:600 11px 'Manrope';color:rgba(20,32,58,0.55)">{{ cl.studentCount }} students</div>
+                <div style="font:700 11px 'Manrope';color:#B4530A">{{ cl.atRisk }} at risk</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAdminClass }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55)">
+          <div onclick="{{ goAdminOverview }}" style="cursor:pointer;color:#1B3A6B">School Overview</div>
+          <div>/</div>
+          <div style="color:#14203A">{{ selectedClassLabel }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:24px;margin-bottom:20px;overflow-x:auto">
+          <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:16px">{{ selectedClassLabel }} · concept × student mastery</div>
+          <div style="display:grid;grid-template-columns:120px repeat(6,1fr);gap:6px;min-width:600px">
+            <div></div>
+            <sc-for list="{{ heatmapConcepts }}" as="c" hint-placeholder-count="6">
+              <div style="font:600 10.5px 'Manrope';color:rgba(20,32,58,0.55);text-align:center;padding-bottom:4px">{{ c }}</div>
+            </sc-for>
+            <sc-for list="{{ selectedClassRows }}" as="row" hint-placeholder-count="5">
+              <div style="font:600 12px 'Manrope';color:#14203A;display:flex;align-items:center">{{ row.student }}</div>
+              <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="6">
+                <div style="height:34px;border-radius:6px;background:{{ cell.color }};display:flex;align-items:center;justify-content:center;font:700 10.5px 'IBM Plex Mono';color:{{ cell.textColor }}">{{ cell.val }}</div>
+              </sc-for>
+            </sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow:hidden">
+          <div style="padding:14px 18px;border-bottom:1px solid #EFEDE5;font:700 12px 'Manrope';color:rgba(20,32,58,0.5);text-transform:uppercase;letter-spacing:0.04em">Roster · click a student for full history</div>
+          <sc-for list="{{ selectedClassStudents }}" as="st" hint-placeholder-count="5">
+            <div style="{{ st.rowStyle }}" onclick="{{ st.onClick }}">
+              <div style="flex:1;font:600 13px 'Manrope';color:#14203A">{{ st.name }}</div>
+              <div style="font:700 12px 'IBM Plex Mono';color:{{ st.masteryColor }}">{{ st.avg }}% avg.</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isAdminStudent }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;font:600 12.5px 'Manrope';color:rgba(20,32,58,0.55)">
+          <div onclick="{{ goAdminOverview }}" style="cursor:pointer;color:#1B3A6B">School Overview</div>
+          <div>/</div>
+          <div onclick="{{ goAdminClass }}" style="cursor:pointer;color:#1B3A6B">{{ selectedClassLabel }}</div>
+          <div>/</div>
+          <div style="color:#14203A">{{ selectedAdminStudentName }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start">
+          <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow:hidden">
+            <div style="padding:16px 18px;border-bottom:1px solid #EFEDE5;font:700 13px 'Manrope';color:#14203A">Exam history · click a row to view that paper</div>
+            <sc-for list="{{ selectedAdminStudentHistory }}" as="h" hint-placeholder-count="3">
+              <div style="{{ h.rowStyle }}" onclick="{{ h.onClick }}">
+                <div style="flex:1">
+                  <div style="font:600 12.5px 'Manrope';color:#14203A">{{ h.exam }}</div>
+                  <div style="font:500 11px 'Manrope';color:rgba(20,32,58,0.5)">{{ h.date }} · {{ h.concept }}</div>
+                </div>
+                <div style="font:700 13px 'IBM Plex Mono';color:#14203A">{{ h.scored }}/{{ h.total }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:22px">
+            <div style="font:700 14px 'Manrope';color:#14203A;margin-bottom:16px">Concept mastery</div>
+            <sc-for list="{{ selectedAdminStudentConcepts }}" as="m" hint-placeholder-count="6">
+              <div style="margin-bottom:14px">
+                <div style="display:flex;justify-content:space-between;font:600 12px 'Manrope';color:#14203A;margin-bottom:6px">
+                  <div>{{ m.name }}</div><div style="color:rgba(20,32,58,0.55)">{{ m.pct }}%</div>
+                </div>
+                <div style="height:7px;background:#F0EEE6;border-radius:4px;overflow:hidden">
+                  <div style="height:100%;width:{{ m.pct }}%;background:{{ m.color }}"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- AUDIT LEDGER -->
+    <sc-if value="{{ screen === 'audit' }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #E4E1D8;border-radius:14px;overflow-x:auto">
+        <div style="display:flex;gap:16px;padding:14px 18px;border-bottom:1px solid #EFEDE5;font:700 11px 'Manrope';color:rgba(20,32,58,0.5);text-transform:uppercase;letter-spacing:0.04em;min-width:700px">
+          <div style="width:170px;flex:none">Mark ID</div>
+          <div style="width:150px;flex:none">Image hash</div>
+          <div style="flex:1;min-width:200px">Chain</div>
+          <div style="width:130px;flex:none">Final sign-off</div>
+        </div>
+        <sc-for list="{{ auditEvents }}" as="e" hint-placeholder-count="6">
+          <div style="display:flex;gap:16px;padding:13px 18px;border-bottom:1px solid #F5F3EC;align-items:center;min-width:700px">
+            <div style="width:170px;flex:none;font:600 11.5px 'IBM Plex Mono';color:#14203A">{{ e.id }}</div>
+            <div style="width:150px;flex:none;font:500 11px 'IBM Plex Mono';color:rgba(20,32,58,0.5)">{{ e.hash }}</div>
+            <div style="flex:1;min-width:200px;font:500 12px 'Manrope';color:rgba(20,32,58,0.65)">{{ e.chain }}</div>
+            <div style="width:130px;flex:none;font:600 12px 'Manrope';color:{{ e.human ? '#B4530A' : '#2E7D32' }}">{{ e.signoff }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <sc-if value="{{ paperModalOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(15,32,58,0.55);display:flex;align-items:center;justify-content:center;z-index:50" onclick="{{ closePaperModal }}">
+      <div style="background:#fff;border-radius:16px;padding:26px;width:440px;box-shadow:0 30px 60px rgba(0,0,0,0.35)" onclick="{{ stopClick }}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+          <div>
+            <div style="font:700 15px 'Manrope';color:#14203A">{{ paperModalStudent }}</div>
+            <div style="font:500 12px 'Manrope';color:rgba(20,32,58,0.55);margin-top:2px">{{ paperModalConcept }} · {{ paperModalExam }}</div>
+          </div>
+          <div onclick="{{ closePaperModal }}" style="cursor:pointer;font:700 18px 'Manrope';color:rgba(20,32,58,0.4)">×</div>
+        </div>
+        <div style="aspect-ratio:1.4;background:repeating-linear-gradient(120deg,#F3F1EA,#F3F1EA 10px,#EAE7DC 10px,#EAE7DC 20px);border:1px solid #E4E1D8;border-radius:10px;display:flex;align-items:center;justify-content:center;font:600 12px 'IBM Plex Mono';color:rgba(20,32,58,0.4);margin-bottom:14px;text-align:center;padding:12px">scanned answer sheet</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#F8F7F2;border-radius:10px">
+          <div style="font:600 12.5px 'Manrope';color:#14203A">Score on this concept</div>
+          <div style="font:800 15px 'IBM Plex Mono';color:#1B3A6B">{{ paperModalScoreDisplay }}</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    loggedIn: false,
+    role: 'teacher',
+    schoolName: '',
+    teacherId: '',
+    password: '',
+    screen: 'qbank',
+    selectedQuestionId: 'Q-014',
+    selectedAnswerId: 'Q-014',
+    selectedMasteryStudent: 'Aarav Mehta',
+    paperModal: null,
+    paperTemplate: 'cbse',
+    paperTotalMarks: 80,
+    paperExamType: 'mixed',
+    paperSections: [
+      {id:1, name:'Section A — MCQ', type:'Objective', count:10, marks:2},
+      {id:2, name:'Section B — Short Answer', type:'Subjective', count:8, marks:5},
+      {id:3, name:'Section C — Long Answer', type:'Subjective', count:4, marks:5}
+    ],
+    paperGenerated: false,
+    pdfDownloaded: false,
+    adminDrill: 'overview',
+    selectedClassId: 'C1',
+    selectedAdminStudentId: null,
+    uploadedTemplateName: null,
+    qbankDrill: 'classes',
+    qbankClassId: null,
+    qbankSubject: null,
+    qbankSelectedChapters: [],
+    paperDifficultyEasy: 40,
+    paperDifficultyMedium: 40,
+    paperDifficultyHard: 20,
+    studentDetailName: null,
+    studentLoginName: 'Riya Sharma',
+    studentSelectedConcept: null
+  };
+
+  componentDidMount(){
+    const saved = localStorage.getItem('assessmentPlatform_templateName');
+    if (saved) this.setState({uploadedTemplateName: saved});
+  }
+
+  CONCEPTS = ['Fractions','Speed–distance','Linear equations','Photosynthesis','Federalism','Cell diagram'];
+
+  QBANK_CLASSES = Array.from({length:10}, (_,i)=>({id:'QC'+(i+1), label:'Class '+(i+1)}));
+  SUBJECTS = ['Mathematics','Science','Social Science','English','Hindi'];
+  CHAPTERS_BY_SUBJECT = {
+    'Mathematics': ['Ch.1 Number Systems','Ch.2 Algebra','Ch.3 Fractions & Decimals','Ch.4 Geometry','Ch.5 Mensuration','Ch.6 Data Handling'],
+    'Science': ['Ch.1 Matter Around Us','Ch.2 The Living World','Ch.3 Motion & Force','Ch.4 Light & Reflection','Ch.5 Our Environment'],
+    'Social Science': ['Ch.1 Ancient India','Ch.2 Government & Federalism','Ch.3 Resources & Geography','Ch.4 Economics Basics'],
+    'English': ['Ch.1 Prose Reading','Ch.2 Poetry','Ch.3 Grammar','Ch.4 Writing Skills'],
+    'Hindi': ['Ch.1 Grammar Basics','Ch.2 Comprehension','Ch.3 Literature Reader']
+  };
+
+  ROSTER = [
+    {name:'Aarav Mehta', scores:[82,44,91,66,77,58], misconceptions:['MIS-RATE-002 → unit slip on speed conversion (km/h vs km/min)']},
+    {name:'Riya Sharma', scores:[58,71,64,80,55,42], misconceptions:['MIS-FRAC-001 → adds denominators when adding fractions','MIS-BIO-011 → omits oxygen as a product of photosynthesis']},
+    {name:'Kabir Nair', scores:[50,55,30,60,70,52], misconceptions:['MIS-ALG-004 → sign error isolating terms in linear equations']},
+    {name:'Ishaan Rao', scores:[90,85,88,92,68,75], misconceptions:[]},
+    {name:'Diya Patel', scores:[47,52,50,38,62,45], misconceptions:['MIS-FRAC-001 → adds denominators when adding fractions','MIS-BIO-011 → omits oxygen as a product of photosynthesis']},
+    {name:'Meera Iyer', scores:[50,68,77,70,85,60], misconceptions:['MIS-FRAC-001 → adds denominators when adding fractions']},
+    {name:'Vihaan Joshi', scores:[61,50,55,52,50,35], misconceptions:['MIS-ALG-004 → sign error isolating terms in linear equations','MIS-BIO-011 → omits oxygen as a product of photosynthesis']}
+  ];
+
+  CONCEPT_QUESTION_MAP = {
+    'Fractions':'Q-014','Speed–distance':'Q-021','Linear equations':'Q-045',
+    'Photosynthesis':'Q-033','Federalism':'Q-061','Cell diagram':'Q-052'
+  };
+
+  buildStudentSheetForConcept(person, concept, examLabel){
+    const qid = this.CONCEPT_QUESTION_MAP[concept];
+    const question = this.QUESTIONS.find(q => q.id === qid);
+    const ci = this.CONCEPTS.indexOf(concept);
+    const score = person.scores[ci];
+    const tier = score >= 85 ? 'Tier 0 · verifier only' : score >= 65 ? 'Tier 1 · single pass' : score >= 45 ? 'Tier 2 · escalated' : 'Human review';
+    const imgQuality = score >= 65 ? 'high' : score >= 45 ? 'medium — glare on margin' : 'low — needs re-shoot next time';
+    const rubric = question.rubric;
+    const numAwarded = Math.max(0, Math.min(rubric.length, Math.round((score/100) * rubric.length)));
+    const verdicts = rubric.map((r, i) => ({
+      criterion: r.criterion,
+      awarded: i < numAwarded,
+      marksAwarded: i < numAwarded ? r.marks : 0,
+      marksMax: r.marks,
+      evidence: i < numAwarded ? `matches expected response for "${r.criterion.toLowerCase()}"` : `missing or incorrect for "${r.criterion.toLowerCase()}"`
+    }));
+    return {
+      qid, concept, examLabel,
+      tier, imgQuality,
+      transcription: `"${question.text}" — ${person.name}'s handwritten response, transcribed and verified`,
+      verdicts
+    };
+  }
+
+  STUDENT_SHEETS = {
+    'Aarav Mehta': {qid:'Q-014', examLabel:'Term 2 · Unit Test', tier:'Tier 1 · single pass', imgQuality:'high',
+      transcription:'"1/2 + 1/3 = [struck: 2/5] = 3/6 + 2/6 = 5/6"',
+      verdicts:[
+        {criterion:'Common denominator identified', awarded:true, marksAwarded:1, marksMax:1, evidence:'3/6 + 2/6'},
+        {criterion:'Correct addition', awarded:true, marksAwarded:1, marksMax:1, evidence:'3/6 + 2/6 = 5/6'},
+        {criterion:'Simplest form', awarded:true, marksAwarded:1, marksMax:1, evidence:'5/6'}
+      ]},
+    'Riya Sharma': {qid:'Q-033', examLabel:'Term 2 · Unit Test', tier:'Tier 2 · escalated', imgQuality:'medium — glare on margin',
+      transcription:'"Photosynthesis is how plants make food using sunlight. Produces glucose."',
+      verdicts:[
+        {criterion:'Correct definition', awarded:true, marksAwarded:2, marksMax:2, evidence:'plants make food using sunlight'},
+        {criterion:'Both products named', awarded:false, marksAwarded:1, marksMax:2, evidence:'glucose (oxygen missing)'}
+      ]},
+    'Kabir Nair': {qid:'Q-052', examLabel:'Term 2 · Unit Test', tier:'Human review', imgQuality:'low — ambiguous diagram labels',
+      transcription:'"[diagram] nucleus, wall, [illegible mark], vacuole"',
+      verdicts:[
+        {criterion:'Nucleus, wall, membrane', awarded:true, marksAwarded:1, marksMax:2, evidence:'nucleus, wall'},
+        {criterion:'Chloroplast, vacuole', awarded:false, marksAwarded:1, marksMax:2, evidence:'vacuole (chloroplast missing)'}
+      ]},
+    'Ishaan Rao': {qid:'Q-045', examLabel:'Term 2 · Unit Test', tier:'Tier 0 · verifier only', imgQuality:'high',
+      transcription:'"2x + 5 = 17 → 2x = 12 → x = 6"',
+      verdicts:[
+        {criterion:'Isolate term', awarded:true, marksAwarded:1, marksMax:1, evidence:'2x = 12'},
+        {criterion:'Correct division step', awarded:true, marksAwarded:1, marksMax:1, evidence:'x = 6'}
+      ]},
+    'Diya Patel': {qid:'Q-061', examLabel:'Term 2 · Unit Test', tier:'Tier 1 · single pass', imgQuality:'high',
+      transcription:'"India adopted federalism because of its size and diversity of languages and regions."',
+      verdicts:[
+        {criterion:'Diversity/size reasoning', awarded:true, marksAwarded:2, marksMax:2, evidence:'size and diversity of languages'},
+        {criterion:'Example cited', awarded:false, marksAwarded:0, marksMax:2, evidence:'no example given'}
+      ]},
+    'Meera Iyer': {qid:'Q-021', examLabel:'Term 2 · Unit Test', tier:'Tier 0 · verifier only', imgQuality:'high',
+      transcription:'"60 km in 45 min → 60 ÷ 0.75 = 80 km/h"',
+      verdicts:[
+        {criterion:'Unit conversion (min→hr)', awarded:true, marksAwarded:1, marksMax:1, evidence:'0.75 hr'},
+        {criterion:'Correct formula applied', awarded:true, marksAwarded:1, marksMax:1, evidence:'60 ÷ 0.75'},
+        {criterion:'Final answer with unit', awarded:true, marksAwarded:1, marksMax:1, evidence:'80 km/h'}
+      ]},
+    'Vihaan Joshi': {qid:'Q-045', examLabel:'Term 2 · Unit Test', tier:'Tier 2 · escalated', imgQuality:'medium',
+      transcription:'"2x + 5 = 17 → 2x = 11 → x = 5.5"',
+      verdicts:[
+        {criterion:'Isolate term', awarded:false, marksAwarded:0, marksMax:1, evidence:'2x = 11 (subtraction error)'},
+        {criterion:'Correct division step', awarded:false, marksAwarded:0, marksMax:1, evidence:'x = 5.5'}
+      ]}
+  };
+
+  buildKitItems(weak, strong){
+    return [
+      {n:'W', title:`Worked example: ${weak} — foundational step`, tag:`${weak} · prerequisite`, isWorked:true},
+      {n:'1', title:`Practice item targeting ${weak.toLowerCase()}`, tag:`${weak} · P(correct) ~0.6`, isWorked:false},
+      {n:'2', title:`Misconception probe on ${weak.toLowerCase()}`, tag:`${weak} · distractor-bearing item`, isWorked:false},
+      {n:'3', title:`Interleaved retrieval: ${strong.toLowerCase()}`, tag:`${strong} · strong concept`, isWorked:false}
+    ];
+  }
+
+  buildSubjectWorksheet(subject, pct){
+    return {
+      subject, pct,
+      reason: `Weak on ${subject} (${pct}%) — separate worksheet: worked example first, then a targeted practice item, then a misconception probe.`,
+      items: [
+        {n:'W', title:`Worked example: ${subject} — foundational step`, tag:`${subject} · prerequisite`, isWorked:true},
+        {n:'1', title:`Practice item targeting ${subject.toLowerCase()}`, tag:`${subject} · P(correct) ~0.6`, isWorked:false},
+        {n:'2', title:`Misconception probe on ${subject.toLowerCase()}`, tag:`${subject} · distractor-bearing item`, isWorked:false}
+      ]
+    };
+  }
+
+  buildWorksheetsForPerson(person){
+    const threshold = 70;
+    return this.CONCEPTS
+      .map((name, ci) => ({name, pct: person.scores[ci]}))
+      .filter(c => c.pct < threshold)
+      .sort((a,b) => a.pct - b.pct)
+      .map(c => this.buildSubjectWorksheet(c.name, c.pct));
+  }
+
+  QUESTIONS = [
+    { id:'Q-014', text:'Add 1/2 + 1/3 and express in simplest form.', topic:'Fractions', difficulty:'Easy', status:'Approved',
+      checks:[
+        {name:'Blind re-solve', pass:true, result:'match'},
+        {name:'CAS math check', pass:true, result:'5/6 verified'},
+        {name:'Rubric–solution mapping', pass:true, result:'3/3 linked'},
+        {name:'Duplicate check', pass:true, result:'no isomorph'},
+        {name:'Readability', pass:true, result:'grade 6'}
+      ],
+      rubric:[{criterion:'Common denominator identified', marks:1},{criterion:'Correct addition', marks:1},{criterion:'Simplest form', marks:1}],
+      misconception:'MIS-FRAC-001 → predicts 2/5' },
+    { id:'Q-021', text:'A train travels 60 km in 45 minutes. Find its speed in km/h.', topic:'Speed–Distance', difficulty:'Medium', status:'Approved',
+      checks:[{name:'Blind re-solve', pass:true, result:'match'},{name:'CAS math check', pass:true, result:'80 km/h verified'},{name:'Unit check', pass:true, result:'km/h parsed'},{name:'Duplicate check', pass:true, result:'unique'},{name:'Readability', pass:true, result:'grade 7'}],
+      rubric:[{criterion:'Unit conversion (min→hr)', marks:1},{criterion:'Correct formula applied', marks:1},{criterion:'Final answer with unit', marks:1}],
+      misconception:'MIS-RATE-002 → predicts 60 km/h (unit slip)' },
+    { id:'Q-033', text:'Define photosynthesis and name its two main products.', topic:'Biology · Ch.4', difficulty:'Easy', status:'Human review',
+      checks:[{name:'Blind re-solve', pass:true, result:'match'},{name:'Definition coverage', pass:false, result:'partial'},{name:'Rubric–solution mapping', pass:true, result:'2/2 linked'},{name:'Duplicate check', pass:true, result:'unique'},{name:'Readability', pass:true, result:'grade 6'}],
+      rubric:[{criterion:'Correct definition', marks:2},{criterion:'Both products named', marks:2}],
+      misconception:'MIS-BIO-011 → omits oxygen as product' },
+    { id:'Q-045', text:'Solve for x: 2x + 5 = 17, showing all steps.', topic:'Linear Equations', difficulty:'Easy', status:'Approved',
+      checks:[{name:'Blind re-solve', pass:true, result:'match'},{name:'CAS math check', pass:true, result:'x=6 verified'},{name:'Rubric–solution mapping', pass:true, result:'3/3 linked'},{name:'Duplicate check', pass:true, result:'unique'},{name:'Readability', pass:true, result:'grade 7'}],
+      rubric:[{criterion:'Isolate term', marks:1},{criterion:'Correct division step', marks:1},{criterion:'Final value stated', marks:1}],
+      misconception:'MIS-ALG-004 → predicts x=11 (sign error)' },
+    { id:'Q-052', text:'Label the parts of a plant cell diagram provided.', topic:'Biology · Ch.4', difficulty:'Hard', status:'Rejected',
+      checks:[{name:'Blind re-solve', pass:false, result:'disagreement'},{name:'Diagram schema check', pass:false, result:'ambiguous labels'},{name:'Rubric–solution mapping', pass:true, result:'linked'},{name:'Duplicate check', pass:true, result:'unique'},{name:'Readability', pass:true, result:'grade 7'}],
+      rubric:[{criterion:'Nucleus, wall, membrane', marks:2},{criterion:'Chloroplast, vacuole', marks:2}],
+      misconception:'—' },
+    { id:'Q-061', text:'Explain why India adopted a federal system of government.', topic:'Civics · Ch.2', difficulty:'Medium', status:'Approved',
+      checks:[{name:'Blind re-solve', pass:true, result:'match'},{name:'Rubric–solution mapping', pass:true, result:'2/2 linked'},{name:'Duplicate check', pass:true, result:'unique'},{name:'Readability', pass:true, result:'grade 8'},{name:'Human review', pass:true, result:'approved'}],
+      rubric:[{criterion:'Diversity/size reasoning', marks:2},{criterion:'Example cited', marks:2}],
+      misconception:'—' }
+  ];
+
+  ANSWERS = {
+    'Q-014': { qid:'Q-014', tier:'Tier 1 · single pass', imgQuality:'high',
+      transcription:'"1/2 + 1/3 = [struck: 2/5] = 3/6 + 2/6 = 5/6"',
+      verdicts:[
+        {criterion:'Common denominator identified', awarded:true, marksAwarded:1, marksMax:1, evidence:'3/6 + 2/6', source:'Verifier (CAS) — final'},
+        {criterion:'Correct addition', awarded:true, marksAwarded:1, marksMax:1, evidence:'3/6 + 2/6 = 5/6', source:'Verifier (CAS) — final'},
+        {criterion:'Simplest form', awarded:true, marksAwarded:1, marksMax:1, evidence:'5/6', source:'LLM judge — Tier 1'}
+      ]},
+    'Q-033': { qid:'Q-033', tier:'Tier 2 · escalated', imgQuality:'medium — glare on margin',
+      transcription:'"Photosynthesis is how plants make food using sunlight. Produces glucose."',
+      verdicts:[
+        {criterion:'Correct definition', awarded:true, marksAwarded:2, marksMax:2, evidence:'plants make food using sunlight', source:'LLM judge — Tier 2 agreement'},
+        {criterion:'Both products named', awarded:false, marksAwarded:1, marksMax:2, evidence:'glucose', source:'LLM judge — oxygen missing'}
+      ]},
+    'Q-045': { qid:'Q-045', tier:'Tier 0 · verifier only', imgQuality:'high',
+      transcription:'"2x + 5 = 17 → 2x = 12 → x = 6"',
+      verdicts:[
+        {criterion:'Isolate term', awarded:true, marksAwarded:1, marksMax:1, evidence:'2x = 12', source:'Verifier (CAS) — final'},
+        {criterion:'Correct division step', awarded:true, marksAwarded:1, marksMax:1, evidence:'x = 6', source:'Verifier (CAS) — final'}
+      ]}
+  };
+
+  QUEUE = [
+    {qid:'Q-033', student:'Riya Sharma', confidence:'0.61', flag:false},
+    {qid:'Q-014', student:'Aarav Mehta', confidence:'0.94', flag:false},
+    {qid:'Q-052', student:'Kabir Nair', confidence:'0.38', flag:true},
+    {qid:'Q-045', student:'Ishaan Rao', confidence:'0.99', flag:false},
+    {qid:'Q-061', student:'Diya Patel', confidence:'0.72', flag:false}
+  ];
+
+  AUDIT_EVENTS = [
+    {id:'MARK-88213-Q014', hash:'a3f9…21bc', chain:'img→transcribe(v2.3)→CAS verify→LLM tier1(prompt v1.7)→auto-finalize', signoff:'Auto-finalized', human:false},
+    {id:'MARK-88214-Q033', hash:'7e2d…90aa', chain:'img→transcribe(v2.3)→LLM tier1→disagreement→tier2(v2.1)→human review', signoff:'Teacher signed', human:true},
+    {id:'MARK-88215-Q045', hash:'1bcd…44f1', chain:'img→transcribe(v2.3)→CAS verify (Tier 0)→auto-finalize', signoff:'Auto-finalized', human:false},
+    {id:'MARK-88216-Q052', hash:'d091…7ab3', chain:'img→transcribe(v2.3)→low-legibility flag→human routed', signoff:'Teacher signed', human:true},
+    {id:'MARK-88217-Q061', hash:'55ac…c220', chain:'img→transcribe(v2.3)→LLM tier1→calibrated conf 0.93→auto-finalize', signoff:'Auto-finalized', human:false},
+    {id:'MARK-88218-Q021', hash:'2f4e…88d0', chain:'img→transcribe(v2.3)→unit verify→CAS verify→auto-finalize', signoff:'Auto-finalized', human:false}
+  ];
+
+  CLASSES = this.buildClasses();
+
+  buildClasses() {
+    const firsts = ['Aarav','Riya','Kabir','Ishaan','Diya','Meera','Vihaan','Ananya','Rohan','Sanya'];
+    const lasts = ['Mehta','Sharma','Nair','Rao','Patel','Iyer','Joshi','Gupta','Verma','Kapoor'];
+    const examNames = ['Term 1 · Unit Test','Term 1 · Mid-term','Term 2 · Unit Test'];
+    const classes = [];
+    let sid = 200;
+    for (let c = 1; c <= 10; c++) {
+      const students = [];
+      for (let i = 0; i < 5; i++) {
+        sid++;
+        const name = `${firsts[(c + i) % firsts.length]} ${lasts[(c * 2 + i) % lasts.length]}`;
+        const scores = this.CONCEPTS.map((_, ci) => 30 + ((c * 11 + i * 17 + ci * 13) % 65));
+        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        const history = [0, 1, 2].map(h => {
+          const ci = (c + i + h) % this.CONCEPTS.length;
+          const total = 15;
+          const scored = Math.max(3, Math.round((scores[ci] / 100) * total) - h);
+          return { exam: examNames[h], date: `2026-0${h + 3}-1${(h * 3 + 2)}`, concept: this.CONCEPTS[ci], scored, total };
+        });
+        students.push({ id: `S-${sid}`, name, scores, avg, history });
+      }
+      const avgMastery = Math.round(students.reduce((a, s) => a + s.avg, 0) / students.length);
+      const atRisk = students.filter(s => s.avg < 55).length;
+      classes.push({ id: `C${c}`, label: `Class ${c}`, studentCount: students.length, avgMastery, atRisk, students });
+    }
+    return classes;
+  }
+
+  colorForCell(v){ return v>=75 ? '#C8E6C9' : v>=55 ? '#FFF3B0' : '#F8CFC2'; }
+  textForCell(v){ return v>=75 ? '#1B5E20' : v>=55 ? '#7A5A00' : '#8C2E0F'; }
+  barColor(v){ return v>=75 ? '#2E7D32' : v>=55 ? '#F2B705' : '#B4530A'; }
+  masteryColorText(v){ return v>=75 ? '#2E7D32' : v>=55 ? '#7A5A00' : '#B4530A'; }
+  chipStyle(active){
+    return `padding:9px 14px;border-radius:8px;cursor:pointer;font:700 12px 'Manrope';background:${active?'#0F2647':'#F2F1EC'};color:${active?'#fff':'rgba(20,32,58,0.6)'}`;
+  }
+
+  tabStyle(role){
+    const active = this.state.role === role;
+    return `flex:1;text-align:center;padding:9px;border-radius:8px;cursor:pointer;font:700 12.5px 'Manrope';background:${active?'#fff':'transparent'};color:${active?'#0F2647':'rgba(20,32,58,0.5)'};box-shadow:${active?'0 1px 3px rgba(0,0,0,0.08)':'none'}`;
+  }
+  navStyle(key){
+    const active = this.state.screen === key;
+    return `display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:9px;cursor:pointer;font:${active?700:600} 13px 'Manrope';color:${active?'#0F2647':'rgba(255,255,255,0.75)'};background:${active?'#F2B705':'transparent'};margin-bottom:1px`;
+  }
+  navDotStyle(key){
+    const active = this.state.screen === key;
+    return `width:6px;height:6px;border-radius:50%;background:${active?'#0F2647':'rgba(255,255,255,0.35)'};flex:none`;
+  }
+  diffBadgeStyle(d){
+    const map = {Easy:'#E8F5E9', Medium:'#FFF7DE', Hard:'#FCEAEA'};
+    const tc = {Easy:'#2E7D32', Medium:'#7A5A00', Hard:'#B4530A'};
+    return `font:700 10.5px 'Manrope';padding:4px 9px;border-radius:6px;background:${map[d]};color:${tc[d]}`;
+  }
+  statusBadgeStyle(s){
+    const map = {Approved:['#E8F5E9','#2E7D32'], 'Human review':['#FFF7DE','#7A5A00'], Rejected:['#FCEAEA','#B4530A']};
+    const [bg,tc] = map[s] || ['#EEE','#555'];
+    return `font:700 10.5px 'Manrope';padding:4px 9px;border-radius:6px;background:${bg};color:${tc}`;
+  }
+  checkDotStyle(pass){
+    return `width:16px;height:16px;border-radius:50%;flex:none;background:${pass?'#2E7D32':'#B4530A'};opacity:0.85`;
+  }
+  questionRowStyle(id){
+    const active = this.state.selectedQuestionId === id;
+    return `display:flex;gap:16px;padding:13px 18px;border-bottom:1px solid #F5F3EC;cursor:pointer;align-items:center;min-width:600px;background:${active?'#FAF3D9':'transparent'}`;
+  }
+  queueRowStyle(qid){
+    const active = this.state.selectedAnswerId === qid;
+    return `display:flex;align-items:center;gap:8px;padding:10px 10px;border-radius:9px;cursor:pointer;margin-bottom:4px;background:${active?'#FAF3D9':'transparent'}`;
+  }
+  integrityDotStyle(flag){
+    return `width:8px;height:8px;border-radius:50%;background:${flag?'#B4530A':'#2E7D32'};flex:none`;
+  }
+  tierBadgeStyle(){
+    return `font:700 10.5px 'Manrope';padding:5px 10px;border-radius:6px;background:#EEF2FA;color:#1B3A6B`;
+  }
+  masteryRowStyle(name){
+    const active = this.state.selectedMasteryStudent === name;
+    return `padding:14px 20px;border-bottom:1px solid #F5F3EC;cursor:pointer;background:${active?'#FAF3D9':'transparent'}`;
+  }
+  adminStudentRowStyle(id){
+    const active = this.state.selectedAdminStudentId === id;
+    return `display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #F5F3EC;cursor:pointer;background:${active?'#FAF3D9':'transparent'}`;
+  }
+
+  selectTeacherRole = () => this.setState({role:'teacher'});
+  selectAdminRole = () => this.setState({role:'admin'});
+  selectStudentRole = () => this.setState({role:'student'});
+  onSchoolChange = (e) => this.setState({schoolName: e.target.value});
+  onIdChange = (e) => this.setState({teacherId: e.target.value});
+  onStudentLoginNameChange = (e) => this.setState({studentLoginName: e.target.value, studentSelectedConcept: null});
+  onPasswordChange = (e) => this.setState({password: e.target.value});
+  doLogin = () => {
+    const role = this.state.role;
+    let screen = 'qbank';
+    if (role === 'admin') screen = 'schoolOverview';
+    if (role === 'student') screen = 'studentHome';
+    this.setState({
+      loggedIn: true,
+      schoolName: this.state.schoolName || 'Kendriya Vidyalaya, Sector 12',
+      teacherId: this.state.teacherId || (role === 'teacher' ? 'T-0142' : 'ADM-002'),
+      screen
+    });
+  };
+  logout = () => this.setState({loggedIn:false, password:''});
+  goTo = (key) => this.setState({screen:key});
+  selectQuestion = (id) => this.setState({selectedQuestionId:id});
+  selectAnswer = (id) => this.setState({selectedAnswerId: this.ANSWERS[id] ? id : this.state.selectedAnswerId});
+  acceptVerdict = () => {};
+  adjustVerdict = () => {};
+
+  selectMasteryStudent = (name) => this.setState({selectedMasteryStudent:name});
+
+  openPaperModal = (student, concept, examLabel, scoreDisplay) => {
+    this.setState({paperModal:{student, concept, examLabel, scoreDisplay}});
+  };
+  closePaperModal = () => this.setState({paperModal:null});
+  stopClick = (e) => e.stopPropagation();
+
+  openStudentDetail = (name) => this.setState({studentDetailName:name});
+  closeStudentDetail = () => this.setState({studentDetailName:null});
+  selectStudentConcept = (concept) => this.setState({studentSelectedConcept:concept});
+
+  selectTemplate = (key) => this.setState({paperTemplate:key});
+  selectUploadedTemplate = () => this.setState({paperTemplate:'uploaded'});
+  onTemplateFileChange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    localStorage.setItem('assessmentPlatform_templateName', file.name);
+    this.setState({uploadedTemplateName: file.name, paperTemplate:'uploaded'});
+  };
+  selectExamType = (key) => this.setState({paperExamType:key});
+  onTotalMarksChange = (e) => this.setState({paperTotalMarks: parseInt(e.target.value)||0});
+  updateSection = (id, field, value) => {
+    this.setState({paperSections: this.state.paperSections.map(s => s.id===id ? {...s, [field]: value} : s)});
+  };
+  addSection = () => {
+    const ids = this.state.paperSections.map(s=>s.id);
+    const nextId = (ids.length ? Math.max(...ids) : 0) + 1;
+    this.setState({paperSections:[...this.state.paperSections, {id:nextId, name:'New section', type:'Short answer', count:4, marks:2}]});
+  };
+  removeSection = (id) => {
+    this.setState({paperSections: this.state.paperSections.filter(s=>s.id!==id)});
+  };
+  generatePaper = () => this.setState({paperGenerated:true, pdfDownloaded:false});
+  downloadPdf = () => this.setState({pdfDownloaded:true});
+
+  selectAdminClass = (classId) => this.setState({adminDrill:'class', selectedClassId:classId, selectedAdminStudentId:null});
+  selectAdminStudent = (studentId) => this.setState({adminDrill:'student', selectedAdminStudentId:studentId});
+  goAdminOverview = () => this.setState({adminDrill:'overview'});
+  goAdminClass = () => this.setState({adminDrill:'class'});
+
+  selectQbankClass = (classId) => this.setState({qbankDrill:'subjects', qbankClassId:classId, qbankSubject:null, qbankSelectedChapters:[]});
+  selectQbankSubject = (subject) => this.setState({qbankDrill:'chapters', qbankSubject:subject, qbankSelectedChapters:[]});
+  toggleQbankChapter = (name) => {
+    const cur = this.state.qbankSelectedChapters;
+    const next = cur.includes(name) ? cur.filter(c=>c!==name) : [...cur, name];
+    this.setState({qbankSelectedChapters: next});
+  };
+  generateQuestionBank = () => {
+    if (this.state.qbankSelectedChapters.length === 0) return;
+    this.setState({qbankDrill:'bank'});
+  };
+  goQbankClasses = () => this.setState({qbankDrill:'classes', qbankClassId:null, qbankSubject:null, qbankSelectedChapters:[]});
+  goQbankSubjects = () => this.setState({qbankDrill:'subjects', qbankSelectedChapters:[]});
+  goQbankChapters = () => this.setState({qbankDrill:'chapters'});
+
+  onDifficultyEasyChange = (e) => this.setState({paperDifficultyEasy: parseInt(e.target.value)||0});
+  onDifficultyMediumChange = (e) => this.setState({paperDifficultyMedium: parseInt(e.target.value)||0});
+  onDifficultyHardChange = (e) => this.setState({paperDifficultyHard: parseInt(e.target.value)||0});
+
+  renderVals() {
+    const s = this.state;
+
+    const teacherNavDefs = [
+      {key:'qbank', label:'Question Bank'},
+      {key:'paper', label:'Paper Generator'},
+      {key:'correction', label:'Correction Engine'},
+      {key:'mastery', label:'Mastery & Practice'},
+      {key:'analytics', label:'Class Analytics'},
+      {key:'audit', label:'Audit Ledger'}
+    ];
+    const adminNavDefs = [
+      {key:'schoolOverview', label:'School Overview'},
+      {key:'audit', label:'Audit Ledger'}
+    ];
+    const studentNavDefs = [
+      {key:'studentHome', label:'My Results'}
+    ];
+    const navItems = (s.role === 'admin' ? adminNavDefs : s.role === 'student' ? studentNavDefs : teacherNavDefs).map(item => ({
+      ...item, rowStyle: this.navStyle(item.key), dotStyle: this.navDotStyle(item.key), onClick: () => this.goTo(item.key)
+    }));
+
+    const titles = {
+      studentHome:['My Results','Your scanned answer sheet, verdict, and your own generated practice worksheet — visible only to you'],
+      qbank:['Question Bank','Curriculum-grounded items with verified rubrics, solution graphs, and misconception maps'],
+      paper:['Paper Generator','Teacher-configured pattern, assembled via constraint solver into a machine-readable printed page'],
+      correction:['Correction Engine','Scan → verified transcription → deterministic + LLM evaluation → human review'],
+      mastery:['Mastery & Practice','Per-student generated worksheets with the reasoning behind each kit'],
+      analytics:['Class Analytics','Concept × student mastery, misconception clustering, formative only'],
+      audit:['Audit Ledger','Every mark as a reproducible artifact — image hash to final sign-off'],
+      schoolOverview:['School Overview','School-wide analytics across Class 1–10 — drill into a class, then a student, for full history']
+    };
+
+    const questions = this.QUESTIONS.map(q => ({
+      ...q,
+      rowStyle: this.questionRowStyle(q.id),
+      diffStyle: this.diffBadgeStyle(q.difficulty),
+      statusStyle: this.statusBadgeStyle(q.status),
+      onClick: () => this.selectQuestion(q.id)
+    }));
+    const selectedQuestionRaw = this.QUESTIONS.find(q => q.id === s.selectedQuestionId) || this.QUESTIONS[0];
+    const selectedQuestion = {
+      ...selectedQuestionRaw,
+      checks: selectedQuestionRaw.checks.map(c => ({...c, dotStyle: this.checkDotStyle(c.pass)}))
+    };
+
+    const selectedAnswer = this.ANSWERS[s.selectedAnswerId] || this.ANSWERS['Q-014'];
+    const reviewQueue = this.QUEUE.map(rq => ({
+      ...rq,
+      rowStyle: this.queueRowStyle(rq.qid),
+      dotStyle: this.integrityDotStyle(rq.flag),
+      onClick: () => this.selectAnswer(rq.qid)
+    }));
+    const tierBadgeStyleVal = this.tierBadgeStyle();
+    const teacherTabStyle = this.tabStyle('teacher');
+    const adminTabStyle = this.tabStyle('admin');
+
+    // Mastery roster derived from shared ROSTER
+    const masteryRoster = this.ROSTER.map(person => {
+      const min = Math.min(...person.scores);
+      const max = Math.max(...person.scores);
+      const weak = this.CONCEPTS[person.scores.indexOf(min)];
+      const strong = this.CONCEPTS[person.scores.indexOf(max)];
+      const reason = `Weakest on ${weak} (${min}%) — kit opens with a worked prerequisite, drills ${weak.toLowerCase()} with a misconception probe, then interleaves one ${strong.toLowerCase()} item to reinforce the strongest area.`;
+      return {
+        name: person.name, weak, weakPct: min, strong, strongPct: max, reason,
+        rowStyle: this.masteryRowStyle(person.name),
+        onClick: () => this.selectMasteryStudent(person.name)
+      };
+    });
+    const activeMastery = masteryRoster.find(m => m.name === s.selectedMasteryStudent) || masteryRoster[0];
+    const activeMasteryPerson = this.ROSTER.find(p => p.name === activeMastery.name) || this.ROSTER[0];
+    const selectedMasteryWorksheets = this.buildWorksheetsForPerson(activeMasteryPerson);
+
+    // Class analytics heatmap (teacher's own class) with click-to-open-paper
+    const heatmapConcepts = ['Fractions','Speed','Linear Eq.','Photosyn.','Federalism','Cell diag.'];
+    const heatmapRows = this.ROSTER.map(person => ({
+      student: person.name,
+      nameStyle: `font:700 12px 'Manrope';color:#1B3A6B;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(27,58,107,0.3)`,
+      onClick: () => this.openStudentDetail(person.name),
+      cells: person.scores.map((v, ci) => ({
+        val: v,
+        cellStyle: `height:34px;border-radius:6px;background:${this.colorForCell(v)};display:flex;align-items:center;justify-content:center;font:700 10.5px 'IBM Plex Mono';color:${this.textForCell(v)};cursor:pointer`,
+        onClick: () => this.openPaperModal(person.name, this.CONCEPTS[ci], 'Term 2 · Unit Test', v + '%')
+      }))
+    }));
+
+    const detailPerson = this.ROSTER.find(p => p.name === s.studentDetailName);
+    let studentDetail = null;
+    if (detailPerson) {
+      const avg = Math.round(detailPerson.scores.reduce((a,b)=>a+b,0) / detailPerson.scores.length);
+      const minIdx = detailPerson.scores.indexOf(Math.min(...detailPerson.scores));
+      const maxIdx = detailPerson.scores.indexOf(Math.max(...detailPerson.scores));
+      const history = [0,1,2].map(h => {
+        const ci = (this.ROSTER.indexOf(detailPerson) + h) % heatmapConcepts.length;
+        const total = 15;
+        const scored = Math.max(3, Math.round((detailPerson.scores[ci]/100)*total) - h);
+        const examNames = ['Term 1 · Unit Test','Term 1 · Mid-term','Term 2 · Unit Test'];
+        return {
+          exam: examNames[h], date: `2026-0${h+3}-1${(h*3+2)}`, concept: heatmapConcepts[ci], scored, total,
+          rowStyle: `display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #F5F3EC;cursor:pointer;border-radius:8px`,
+          onClick: () => this.openPaperModal(detailPerson.name, heatmapConcepts[ci], examNames[h], scored+'/'+total)
+        };
+      });
+      studentDetail = {
+        name: detailPerson.name,
+        avg, avgColor: this.masteryColorText(avg),
+        weakConcept: heatmapConcepts[minIdx],
+        strongConcept: heatmapConcepts[maxIdx],
+        concepts: heatmapConcepts.map((name,ci) => ({name, pct: detailPerson.scores[ci], color: this.barColor(detailPerson.scores[ci])})),
+        misconceptions: detailPerson.misconceptions.length ? detailPerson.misconceptions : ['No misconceptions flagged — consistent performance across probes'],
+        history
+      };
+    }
+
+    // Question bank drill-down
+    const qbankClasses = this.QBANK_CLASSES.map(c => ({
+      ...c,
+      style: `background:#fff;border:1px solid #E4E1D8;border-radius:12px;padding:16px;text-align:center;cursor:pointer;font:700 13px 'Manrope';color:#14203A`,
+      onClick: () => this.selectQbankClass(c.id)
+    }));
+    const qbankClassLabel = (this.QBANK_CLASSES.find(c => c.id === s.qbankClassId) || {}).label || '';
+    const qbankSubjects = this.SUBJECTS.map(name => ({
+      name,
+      chapterCount: (this.CHAPTERS_BY_SUBJECT[name] || []).length,
+      style: `background:#fff;border:1px solid #E4E1D8;border-radius:12px;padding:16px;cursor:pointer`,
+      onClick: () => this.selectQbankSubject(name)
+    }));
+    const qbankChapterList = this.CHAPTERS_BY_SUBJECT[s.qbankSubject] || [];
+    const qbankChapters = qbankChapterList.map(name => {
+      const selected = s.qbankSelectedChapters.includes(name);
+      return {
+        name,
+        rowStyle: `display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #F5F3EC;cursor:pointer;background:${selected ? '#FAF3D9' : 'transparent'}`,
+        checkboxStyle: `width:18px;height:18px;border-radius:5px;border:1.5px solid ${selected ? '#0F2647' : '#D8D5C9'};background:${selected ? '#0F2647' : '#fff'};color:#fff;font:700 11px 'IBM Plex Mono';display:flex;align-items:center;justify-content:center;flex:none`,
+        checkMark: selected ? '✓' : '',
+        onClick: () => this.toggleQbankChapter(name)
+      };
+    });
+    const qbankChapterCount = s.qbankSelectedChapters.length;
+    const generateBtnStyle = `text-align:center;padding:13px;border-radius:10px;cursor:${qbankChapterCount ? 'pointer' : 'not-allowed'};font:700 13px 'Manrope';background:${qbankChapterCount ? '#0F2647' : '#EFEDE5'};color:${qbankChapterCount ? '#fff' : 'rgba(20,32,58,0.4)'}`;
+    const generateBtnLabel = qbankChapterCount ? `Generate Question Bank with AI (${qbankChapterCount} chapter${qbankChapterCount > 1 ? 's' : ''} selected)` : 'Select at least one chapter';
+    const qbankGenSummary = `AI generated ${this.QUESTIONS.length} questions for ${qbankClassLabel} · ${s.qbankSubject} · ${s.qbankSelectedChapters.join(', ')}`;
+
+    // Paper generator form
+    const templateDefs = [{key:'cbse',label:'CBSE Term Format'},{key:'icse',label:'ICSE Format'},{key:'custom',label:'School Custom Template'}];
+    const templateOptions = templateDefs.map(t => ({...t, style:this.chipStyle(s.paperTemplate===t.key), onClick:()=>this.selectTemplate(t.key)}));
+    const examTypeDefs = [{key:'mixed',label:'Mixed'},{key:'objective',label:'Objective'},{key:'subjective',label:'Subjective'},{key:'online',label:'Online'}];
+    const examTypeOptions = examTypeDefs.map(t => ({...t, style:this.chipStyle(s.paperExamType===t.key), onClick:()=>this.selectExamType(t.key)}));
+    const difficultyTotal = s.paperDifficultyEasy + s.paperDifficultyMedium + s.paperDifficultyHard;
+    const difficultyMatch = difficultyTotal === 100;
+    const difficultyMatchBg = difficultyMatch ? '#E8F5E9' : '#FFF7DE';
+    const difficultyMatchColor = difficultyMatch ? '#2E7D32' : '#7A5A00';
+    const hasUploadedTemplate = !!s.uploadedTemplateName;
+    const uploadedChipStyle = this.chipStyle(s.paperTemplate==='uploaded') + ';display:flex;justify-content:space-between;gap:10px';
+
+    const paperSections = s.paperSections.map(sec => ({
+      ...sec,
+      subtotal: sec.count * sec.marks,
+      onNameChange: (e)=>this.updateSection(sec.id,'name',e.target.value),
+      onTypeChange: (e)=>this.updateSection(sec.id,'type',e.target.value),
+      onCountChange: (e)=>this.updateSection(sec.id,'count', parseInt(e.target.value)||0),
+      onMarksChange: (e)=>this.updateSection(sec.id,'marks', parseFloat(e.target.value)||0),
+      onRemove: ()=>this.removeSection(sec.id)
+    }));
+    const computedTotal = paperSections.reduce((a,sec)=>a+sec.subtotal,0);
+    const totalMatch = computedTotal === s.paperTotalMarks;
+    const totalMatchBg = totalMatch ? '#E8F5E9' : '#FFF7DE';
+    const totalMatchColor = totalMatch ? '#2E7D32' : '#7A5A00';
+
+    const paperRegions = [
+      ...paperSections.map(sec => ({label:`${sec.name} (${sec.count}×${sec.marks}m)`, h: Math.min(20 + sec.count*2, 60)})),
+      {label:'Student ID block', h:16}
+    ];
+    const manifestFields = [
+      {k:'Paper ID', v:'PPR-2026-T2-0088'},
+      {k:'Set ID', v:'SET-A'},
+      {k:'Layout hash', v:'9f3c…e701'},
+      {k:'Region→rubric map', v: paperSections.length + ' sections linked'},
+      {k:'Difficulty mix', v: `${s.paperDifficultyEasy}% E / ${s.paperDifficultyMedium}% M / ${s.paperDifficultyHard}% H`}
+    ];
+    const downloadBtnStyle = `margin-top:16px;text-align:center;padding:12px;border-radius:9px;cursor:pointer;font:700 12.5px 'Manrope';background:${s.pdfDownloaded?'#E8F5E9':'#F2B705'};color:${s.pdfDownloaded?'#2E7D32':'#0F2647'}`;
+    const downloadBtnLabel = s.pdfDownloaded ? '✓ Paper_Set_A.pdf downloaded' : 'Download as PDF';
+
+    // Admin school overview
+    const adminClasses = this.CLASSES.map(cl => ({
+      id: cl.id, label: cl.label, studentCount: cl.studentCount, avgMastery: cl.avgMastery, atRisk: cl.atRisk,
+      masteryColor: this.masteryColorText(cl.avgMastery),
+      cardStyle: `background:#fff;border:1px solid #E4E1D8;border-radius:14px;padding:18px;cursor:pointer`,
+      onClick: () => this.selectAdminClass(cl.id)
+    }));
+    const selectedClass = this.CLASSES.find(c => c.id === s.selectedClassId) || this.CLASSES[0];
+    const selectedClassLabel = selectedClass.label;
+    const selectedClassRows = selectedClass.students.map(st => ({
+      student: st.name,
+      cells: st.scores.map(v => ({val:v, color:this.colorForCell(v), textColor:this.textForCell(v)}))
+    }));
+    const selectedClassStudents = selectedClass.students.map(st => ({
+      name: st.name, avg: st.avg, masteryColor: this.masteryColorText(st.avg),
+      rowStyle: this.adminStudentRowStyle(st.id),
+      onClick: () => this.selectAdminStudent(st.id)
+    }));
+    const selectedAdminStudent = selectedClass.students.find(st => st.id === s.selectedAdminStudentId) || selectedClass.students[0];
+    const selectedAdminStudentName = selectedAdminStudent.name;
+    const selectedAdminStudentHistory = selectedAdminStudent.history.map(h => ({
+      ...h,
+      rowStyle: `display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #F5F3EC;cursor:pointer`,
+      onClick: () => this.openPaperModal(selectedAdminStudent.name, h.concept, h.exam, h.scored + '/' + h.total)
+    }));
+    const selectedAdminStudentConcepts = this.CONCEPTS.map((name,ci) => ({
+      name, pct: selectedAdminStudent.scores[ci], color: this.barColor(selectedAdminStudent.scores[ci])
+    }));
+
+    const pm = s.paperModal;
+    const isStudentRole = s.role === 'student';
+    const studentTabStyle = this.tabStyle('student');
+    const rosterNameOptions = this.ROSTER.map(p => p.name);
+    const studentPerson = this.ROSTER.find(p => p.name === s.studentLoginName) || this.ROSTER[0];
+    const studentMinIdx = studentPerson.scores.indexOf(Math.min(...studentPerson.scores));
+    const studentMaxIdx = studentPerson.scores.indexOf(Math.max(...studentPerson.scores));
+    const studentWeak = this.CONCEPTS[studentMinIdx];
+    const studentStrong = this.CONCEPTS[studentMaxIdx];
+    const studentKitItems = this.buildKitItems(studentWeak, studentStrong);
+    const studentKitReason = `Weakest on ${studentWeak} (${studentPerson.scores[studentMinIdx]}%) — this worksheet opens with a worked prerequisite, drills ${studentWeak.toLowerCase()} with a misconception probe, then interleaves one ${studentStrong.toLowerCase()} item to reinforce your strongest area.`;
+    const studentWorksheets = this.buildWorksheetsForPerson(studentPerson);
+    const studentActiveConcept = s.studentSelectedConcept || studentWeak;
+    const studentSheet = this.buildStudentSheetForConcept(studentPerson, studentActiveConcept, 'Term 2 · Unit Test');
+    const studentSubjects = this.CONCEPTS.map((name, ci) => {
+      const pct = studentPerson.scores[ci];
+      const active = name === studentActiveConcept;
+      return {
+        name, pct,
+        color: this.barColor(pct),
+        cardStyle: `border-radius:12px;padding:14px;cursor:pointer;border:1.5px solid ${active ? '#0F2647' : '#E4E1D8'};background:${active ? '#FAF3D9' : '#fff'}`,
+        onClick: () => this.selectStudentConcept(name)
+      };
+    });
+
+    return {
+      isAdminOverview: s.adminDrill === 'overview',
+      isAdminClass: s.adminDrill === 'class',
+      isAdminStudent: s.adminDrill === 'student',
+      loggedIn: s.loggedIn,
+      role: s.role,
+      schoolName: s.schoolName,
+      teacherId: s.teacherId,
+      password: s.password,
+      idLabel: s.role === 'teacher' ? 'Teacher ID' : s.role === 'admin' ? 'Admin ID' : 'Your name',
+      idPlaceholder: s.role === 'teacher' ? 'e.g. T-0142' : 'e.g. ADM-002',
+      displayName: s.role === 'student' ? s.studentLoginName : (s.teacherId || (s.role==='teacher' ? 'T-0142' : 'ADM-002')),
+      roleLabel: s.role === 'teacher' ? 'Teacher' : s.role === 'admin' ? 'School Admin' : 'Student',
+      teacherTabStyle,
+      adminTabStyle,
+      studentTabStyle,
+      isStudentRole,
+      rosterNameOptions,
+      studentLoginName: s.studentLoginName,
+      onStudentLoginNameChange: this.onStudentLoginNameChange,
+      studentSheet,
+      studentSubjects,
+      selectStudentConcept: this.selectStudentConcept,
+      studentKitItems,
+      studentKitReason,
+      studentWorksheets,
+      selectTeacherRole: this.selectTeacherRole,
+      selectAdminRole: this.selectAdminRole,
+      selectStudentRole: this.selectStudentRole,
+      onSchoolChange: this.onSchoolChange,
+      onIdChange: this.onIdChange,
+      onPasswordChange: this.onPasswordChange,
+      doLogin: this.doLogin,
+      logout: this.logout,
+      navItems,
+      screen: s.screen,
+      screenTitle: titles[s.screen][0],
+      screenSubtitle: titles[s.screen][1],
+
+      questions,
+      selectedQuestion,
+      selectQuestion: this.selectQuestion,
+
+      isQbankClasses: s.qbankDrill === 'classes',
+      isQbankSubjects: s.qbankDrill === 'subjects',
+      isQbankChapters: s.qbankDrill === 'chapters',
+      isQbankBank: s.qbankDrill === 'bank',
+      qbankClasses,
+      qbankClassLabel,
+      qbankSubjects,
+      qbankSubject: s.qbankSubject,
+      qbankChapters,
+      generateBtnStyle,
+      generateBtnLabel,
+      generateQuestionBank: this.generateQuestionBank,
+      qbankGenSummary,
+      goQbankClasses: this.goQbankClasses,
+      goQbankSubjects: this.goQbankSubjects,
+      goQbankChapters: this.goQbankChapters,
+
+      templateOptions,
+      hasUploadedTemplate,
+      uploadedTemplateName: s.uploadedTemplateName,
+      uploadedChipStyle,
+      selectUploadedTemplate: this.selectUploadedTemplate,
+      onTemplateFileChange: this.onTemplateFileChange,
+      examTypeOptions,
+      paperDifficultyEasy: s.paperDifficultyEasy,
+      paperDifficultyMedium: s.paperDifficultyMedium,
+      paperDifficultyHard: s.paperDifficultyHard,
+      onDifficultyEasyChange: this.onDifficultyEasyChange,
+      onDifficultyMediumChange: this.onDifficultyMediumChange,
+      onDifficultyHardChange: this.onDifficultyHardChange,
+      difficultyTotal,
+      difficultyMatchBg,
+      difficultyMatchColor,
+      paperTotalMarks: s.paperTotalMarks,
+      onTotalMarksChange: this.onTotalMarksChange,
+      paperSections,
+      computedTotal,
+      totalMatchBg,
+      totalMatchColor,
+      addSection: this.addSection,
+      generatePaper: this.generatePaper,
+      paperGenerated: s.paperGenerated,
+      paperRegions,
+      manifestFields,
+      downloadPdf: this.downloadPdf,
+      downloadBtnStyle,
+      downloadBtnLabel,
+
+      selectedAnswer,
+      selectAnswer: this.selectAnswer,
+      tierBadgeStyleVal,
+      reviewQueue,
+      acceptVerdict: this.acceptVerdict,
+      adjustVerdict: this.adjustVerdict,
+
+      selectedMasteryStudent: s.selectedMasteryStudent,
+      selectedMasteryReason: activeMastery.reason,
+      masteryRoster,
+      selectedMasteryWorksheets,
+
+      heatmapConcepts,
+      heatmapRows,
+      studentDetailOpen: !!studentDetail,
+      studentDetail: studentDetail || {},
+      openStudentDetail: this.openStudentDetail,
+      closeStudentDetail: this.closeStudentDetail,
+
+      adminDrill: s.adminDrill,
+      adminClasses,
+      selectedClassLabel,
+      selectedClassRows,
+      selectedClassStudents,
+      selectedAdminStudentName,
+      selectedAdminStudentHistory,
+      selectedAdminStudentConcepts,
+      goAdminOverview: this.goAdminOverview,
+      goAdminClass: this.goAdminClass,
+
+      auditEvents: this.AUDIT_EVENTS,
+
+      paperModalOpen: !!pm,
+      paperModalStudent: pm ? pm.student : '',
+      paperModalConcept: pm ? pm.concept : '',
+      paperModalExam: pm ? pm.examLabel : '',
+      paperModalScoreDisplay: pm ? pm.scoreDisplay : '',
+      closePaperModal: this.closePaperModal,
+      stopClick: this.stopClick
+    };
+  }
+}
+
+</script>
+</body>
+</html>
